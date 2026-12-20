@@ -1,1 +1,14 @@
 
+{
+  "name": "JANJUA PSX SIGNAL PRO",
+  "short_name": "JANJUA PSX",
+  "description": "Pakistan Stock Exchange Technical and Fundamental Analysis App",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#071426",
+  "theme_color": "#0b1f3a",
+  "lang": "ur",
+  "dir": "rtl"
+}
