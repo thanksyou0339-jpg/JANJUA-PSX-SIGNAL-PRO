@@ -1,53 +1,32 @@
 
-/* =========================================
-   JANJUA PSX SIGNAL PRO
-   FILE: app.js
-   Main Application Controller
-========================================= */
+(async function () {
+  "use strict";
 
-// Load all application files in dependency order
-await import("./storage.js");
-await import("./psx-data.js");
-await import("./technical.js");
-await import("./fundamental.js");
-await import("./scanner.js");
-await import("./portfolio.js");
-
-const App = (() => {
+  // Load all application modules
+  try {
+    await import("./storage.js");
+    await import("./psx-data.js");
+    await import("./technical.js");
+    await import("./fundamental.js");
+    await import("./scanner.js");
+    await import("./portfolio.js");
+  } catch (error) {
+    console.error("Module loading error:", error);
+    alert("ایپ کے ماڈیول لوڈ نہیں ہو سکے۔ براہ کرم دوبارہ کوشش کریں۔");
+    return;
+  }
 
   const $ = id => document.getElementById(id);
 
-  let scanResults = [];
+  const state = {
+    results: [],
+    selectedStock: null,
+    scanMode: "both",
+    signalFilter: "ALL"
+  };
 
-  // Format numbers
-  function money(value) {
-
-    if (value === null || value === undefined ||
-        !Number.isFinite(Number(value))) {
-      return "--";
-    }
-
-    return Number(value).toLocaleString("en-PK", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    });
-
-  }
-
-  function percent(value) {
-
-    if (value === null || value === undefined ||
-        !Number.isFinite(Number(value))) {
-      return "--";
-    }
-
-    return Number(value).toFixed(2) + "%";
-
-  }
-
-  // Safe HTML escaping
-  function escapeHTML(value) {
-
+  // Safe text helper
+  function safe(value) {
     return String(value ?? "").replace(/[&<>"']/g, char => ({
       "&": "&amp;",
       "<": "&lt;",
@@ -55,580 +34,363 @@ const App = (() => {
       '"': "&quot;",
       "'": "&#039;"
     })[char]);
-
   }
 
-  // Signal styling
-  function signalClass(signal) {
-
-    if (signal === "BUY") return "signal-buy";
-    if (signal === "SELL") return "signal-sell";
-
-    return "signal-wait";
-
+  function number(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
   }
 
-  // Update dashboard statistics
-  function updateDashboard(results = null) {
+  function setText(id, value) {
+    const element = $(id);
+    if (element) element.textContent = value;
+  }
 
-    const total = PSXData.getTotalStocks();
+  function status(message, id = "scanStatus") {
+    setText(id, message);
+  }
 
-    $("totalStocks").textContent = total;
-
-    if (results) {
-
-      const stats = PSXScanner.getStatistics(results);
-
-      $("buyCount").textContent = stats.buy;
-      $("sellCount").textContent = stats.sell;
-      $("waitCount").textContent = stats.wait;
-
-    } else {
-
-      const previous = PSXStorage.getLastScan();
-
-      if (previous.length) {
-
-        const stats = PSXScanner.getStatistics(previous);
-
-        $("buyCount").textContent = stats.buy;
-        $("sellCount").textContent = stats.sell;
-        $("waitCount").textContent = stats.wait;
-
-      } else {
-
-        $("buyCount").textContent = "0";
-        $("sellCount").textContent = "0";
-        $("waitCount").textContent = "0";
-
-      }
-
-    }
-
-    $("dataStatus").textContent =
-      total > 0
-        ? `${total} شیئرز کا ڈیٹا محفوظ ہے`
-        : "ڈیٹا امپورٹ کریں";
-
+  function showError(message) {
+    console.error(message);
+    status(message);
   }
 
   // Import price CSV
-  async function importPrices() {
+  function importPriceFile() {
+    const input = $("priceFile");
+    const file = input?.files?.[0];
 
-    const file = $("priceFile").files[0];
-
-    $("priceImportStatus").textContent = "ڈیٹا امپورٹ ہو رہا ہے...";
-
-    try {
-
-      const result = await PSXData.importPriceFile(file);
-
-      $("priceImportStatus").textContent =
-        `کامیابی! ${result.count} ریکارڈ محفوظ ہوگئے۔` +
-        (result.errors.length
-          ? ` غلط ریکارڈ: ${result.errors.length}`
-          : "");
-
-      updateDashboard();
-
-    } catch (error) {
-
-      $("priceImportStatus").textContent =
-        "خرابی: " + error.message;
-
+    if (!file) {
+      status("براہ کرم پہلے Price CSV فائل منتخب کریں۔", "priceImportStatus");
+      return;
     }
 
+    const reader = new FileReader();
+
+    reader.onload = event => {
+      try {
+        const result = PSXData.importPriceCSV(event.target.result);
+
+        if (result === false || result?.success === false) {
+          throw new Error(result.message || "CSV import ناکام ہوگیا۔");
+        }
+
+        status("Price data کامیابی سے محفوظ ہوگیا۔", "priceImportStatus");
+        updateDashboard();
+      } catch (error) {
+        status("Price CSV میں مسئلہ: " + error.message, "priceImportStatus");
+      }
+    };
+
+    reader.onerror = () => {
+      status("فائل پڑھنے میں مسئلہ پیش آیا۔", "priceImportStatus");
+    };
+
+    reader.readAsText(file);
   }
 
   // Import fundamental CSV
-  async function importFundamentals() {
+  function importFundamentalFile() {
+    const input = $("fundamentalFile");
+    const file = input?.files?.[0];
 
-    const file = $("fundamentalFile").files[0];
-
-    $("fundamentalImportStatus").textContent =
-      "مالیاتی ڈیٹا امپورٹ ہو رہا ہے...";
-
-    try {
-
-      const result =
-        await PSXData.importFundamentalFile(file);
-
-      $("fundamentalImportStatus").textContent =
-        `کامیابی! ${result.count} کمپنیوں کا ڈیٹا محفوظ ہوگیا۔` +
-        (result.errors.length
-          ? ` غلط ریکارڈ: ${result.errors.length}`
-          : "");
-
-    } catch (error) {
-
-      $("fundamentalImportStatus").textContent =
-        "خرابی: " + error.message;
-
+    if (!file) {
+      status("براہ کرم Fundamental CSV فائل منتخب کریں۔", "fundamentalImportStatus");
+      return;
     }
 
+    const reader = new FileReader();
+
+    reader.onload = event => {
+      try {
+        const result = PSXData.importFundamentalCSV(event.target.result);
+
+        if (result === false || result?.success === false) {
+          throw new Error(result.message || "Fundamental import ناکام ہوگیا۔");
+        }
+
+        status("Fundamental data کامیابی سے محفوظ ہوگیا۔", "fundamentalImportStatus");
+        updateDashboard();
+      } catch (error) {
+        status("Fundamental CSV میں مسئلہ: " + error.message, "fundamentalImportStatus");
+      }
+    };
+
+    reader.onerror = () => {
+      status("فائل پڑھنے میں مسئلہ پیش آیا۔", "fundamentalImportStatus");
+    };
+
+    reader.readAsText(file);
   }
 
-  // Render scanner table
-  function renderScanner(results) {
+  // Run stock scanner
+  function runScanner() {
+    try {
+      status("اسٹاک اسکین ہو رہے ہیں، انتظار کریں...");
 
-    const filter = $("signalFilter").value;
+      const mode = $("scanMode")?.value || "both";
+      const filter = $("signalFilter")?.value || "ALL";
 
-    const filtered =
-      PSXScanner.filterResults(results, filter);
+      state.scanMode = mode;
+      state.signalFilter = filter;
 
-    const tbody = $("scannerResults");
+      const results = PSXScanner.scan({
+        mode: mode
+      });
 
-    if (!filtered.length) {
+      state.results = Array.isArray(results) ? results : [];
 
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="6" class="empty-row">
-            اس فلٹر کے مطابق کوئی ریکارڈ نہیں ملا۔
-          </td>
-        </tr>
-      `;
+      const filtered = filter === "ALL"
+        ? state.results
+        : state.results.filter(item =>
+            String(item.signal || "").toUpperCase() === filter
+          );
 
+      renderResults(filtered);
+      updateDashboard();
+
+      status(
+        state.results.length
+          ? `${filtered.length} نتائج موصول ہوئے۔`
+          : "اسکین مکمل: پہلے Price CSV ڈیٹا امپورٹ کریں۔"
+      );
+    } catch (error) {
+      showError("Scanner Error: " + error.message);
+    }
+  }
+
+  // Dashboard counters
+  function updateDashboard() {
+    const total = state.results.length;
+
+    const buys = state.results.filter(
+      item => String(item.signal).toUpperCase() === "BUY"
+    ).length;
+
+    const sells = state.results.filter(
+      item => String(item.signal).toUpperCase() === "SELL"
+    ).length;
+
+    const waits = state.results.filter(
+      item => String(item.signal).toUpperCase() === "WAIT"
+    ).length;
+
+    setText("totalStocks", total);
+    setText("buyCount", buys);
+    setText("sellCount", sells);
+    setText("waitCount", waits);
+
+    const data = PSXData.getAllStocks?.() || [];
+    setText(
+      "dataStatus",
+      data.length ? "ڈیٹا دستیاب ہے" : "CSV ڈیٹا درکار ہے"
+    );
+
+    renderBestBuys();
+    renderPortfolio();
+  }
+
+  // Scanner result cards
+  function renderResults(results) {
+    const container = $("scannerResults");
+    if (!container) return;
+
+    if (!results.length) {
+      container.innerHTML =
+        '<p class="empty-state">کوئی نتیجہ دستیاب نہیں۔ پہلے CSV ڈیٹا امپورٹ کریں۔</p>';
       return;
-
     }
 
-    tbody.innerHTML = filtered.map(item => {
-
-      const changeClass =
-        item.change > 0 ? "green" :
-        item.change < 0 ? "red" : "";
+    container.innerHTML = results.map(item => {
+      const signal = String(item.signal || "WAIT").toUpperCase();
+      const cls = signal.toLowerCase();
 
       return `
-        <tr>
-          <td><strong>${escapeHTML(item.symbol)}</strong></td>
-
-          <td>${money(item.price)}</td>
-
-          <td class="${changeClass}">
-            ${percent(item.change)}
-          </td>
-
-          <td class="${signalClass(item.signal)}">
-            ${item.signal}
-          </td>
-
-          <td>${item.score ?? "--"}/100</td>
-
-          <td>
-            <button
-              class="secondary-btn"
-              data-stock="${escapeHTML(item.symbol)}"
-              type="button">
-              تفصیل
-            </button>
-          </td>
-        </tr>
-      `;
-
-    }).join("");
-
-    tbody.querySelectorAll("[data-stock]").forEach(button => {
-
-      button.addEventListener("click", () => {
-        showStockDetails(button.dataset.stock);
-      });
-
-    });
-
-  }
-
-  // Render best BUY candidates
-  function renderBestBuys(results) {
-
-    const candidates = PSXScanner.getBestBuys(results, 5);
-
-    const container = $("bestBuyList");
-
-    if (!candidates.length) {
-
-      container.innerHTML = `
-        <p class="empty-row">
-          فی الحال کوئی واضح BUY امیدوار نہیں ملا۔
-        </p>
-      `;
-
-      return;
-
-    }
-
-    container.innerHTML = candidates.map(item => `
-
-      <div class="candidate-item">
-
-        <div>
-          <strong>${escapeHTML(item.symbol)}</strong>
-
-          <div class="small-info">
-            قیمت: ${money(item.price)}
-            | اسکور: ${item.score}/100
+        <article class="stock-card">
+          <div class="stock-card-header">
+            <strong>${safe(item.symbol)}</strong>
+            <span class="signal ${safe(cls)}">${safe(signal)}</span>
           </div>
 
-        </div>
+          <p>قیمت: ${number(item.price).toFixed(2)}</p>
+          <p>انٹری: ${number(item.entry).toFixed(2)}</p>
+          <p>اسٹاپ لاس: ${number(item.stopLoss).toFixed(2)}</p>
+          <p>ٹارگٹ: ${number(item.target).toFixed(2)}</p>
+          <p>اسکور: ${number(item.score).toFixed(1)}</p>
 
-        <button
-          type="button"
-          data-candidate="${escapeHTML(item.symbol)}">
-          تفصیل دیکھیں
-        </button>
+          <button type="button" data-symbol="${safe(item.symbol)}">
+            تفصیل دیکھیں
+          </button>
+        </article>
+      `;
+    }).join("");
 
-      </div>
-
-    `).join("");
-
-    container.querySelectorAll("[data-candidate]").forEach(button => {
-
+    container.querySelectorAll("[data-symbol]").forEach(button => {
       button.addEventListener("click", () => {
-        showStockDetails(button.dataset.candidate);
+        showStockDetails(button.dataset.symbol);
+      });
+    });
+  }
+
+  // Best BUY stocks
+  function renderBestBuys() {
+    const container = $("bestBuyList");
+    if (!container) return;
+
+    const buys = state.results
+      .filter(item => String(item.signal).toUpperCase() === "BUY")
+      .sort((a, b) => number(b.score) - number(a.score))
+      .slice(0, 5);
+
+    if (!buys.length) {
+      container.innerHTML = "<p>فی الحال کوئی BUY اسٹاک نہیں ملا۔</p>";
+      return;
+    }
+
+    container.innerHTML = buys.map(item => `
+      <div class="best-buy-item">
+        <strong>${safe(item.symbol)}</strong>
+        <span>اسکور: ${number(item.score).toFixed(1)}</span>
+      </div>
+    `).join("");
+  }
+
+  // Stock details
+  function showStockDetails(symbol) {
+    const item = state.results.find(
+      stock => stock.symbol === symbol
+    );
+
+    if (!item) return;
+
+    state.selectedStock = item;
+
+    const container = $("stockDetails");
+    if (!container) return;
+
+    container.innerHTML = `
+      <h3>${safe(item.symbol)}</h3>
+      <p>سگنل: ${safe(item.signal)}</p>
+      <p>موجودہ قیمت: ${number(item.price).toFixed(2)}</p>
+      <p>انٹری: ${number(item.entry).toFixed(2)}</p>
+      <p>اسٹاپ لاس: ${number(item.stopLoss).toFixed(2)}</p>
+      <p>ٹارگٹ: ${number(item.target).toFixed(2)}</p>
+      <p>اسکور: ${number(item.score).toFixed(1)}</p>
+      <p>رسک: ${safe(item.risk || "دستیاب نہیں")}</p>
+    `;
+  }
+
+  // Portfolio
+  function addPortfolioTransaction() {
+    try {
+      const symbol = $("portfolioSymbol")?.value?.trim().toUpperCase();
+      const quantity = number($("portfolioQty")?.value);
+      const price = number($("portfolioPrice")?.value);
+      const type = $("portfolioType")?.value || "BUY";
+
+      if (!symbol || quantity <= 0 || price <= 0) {
+        alert("براہ کرم درست Symbol، Quantity اور Price درج کریں۔");
+        return;
+      }
+
+      PSXPortfolio.addTransaction({
+        symbol,
+        quantity,
+        price,
+        type
       });
 
-    });
-
-  }
-
-  // Show selected stock details
-  function showStockDetails(symbol) {
-
-    const item = scanResults.find(
-      result => result.symbol === symbol
-    );
-
-    const prices = PSXData.getStockPrices(symbol);
-
-    if (!prices.length) {
-      $("stockDetails").textContent = "شیئر کا ڈیٹا دستیاب نہیں۔";
-      return;
-    }
-
-    const latest = prices[prices.length - 1];
-
-    const technical = PSXTechnical.analyze(
-      prices,
-      $("scanMode").value
-    );
-
-    const fundamentalData = PSXData.getFundamentals(symbol);
-
-    const fundamental =
-      PSXFundamental.analyze(fundamentalData);
-
-    const score = item ? item.score : "--";
-
-    const signal = item ? item.signal : "WAIT";
-
-    $("stockDetails").innerHTML = `
-
-      <h3>${escapeHTML(symbol)}</h3>
-
-      <div class="detail-grid">
-
-        <div class="detail-item">
-          <span>آخری دستیاب قیمت</span>
-          <strong>${money(latest.close)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>سگنل</span>
-          <strong class="${signalClass(signal)}">
-            ${signal}
-          </strong>
-        </div>
-
-        <div class="detail-item">
-          <span>اسکور</span>
-          <strong>${score}/100</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>RSI</span>
-          <strong>${money(technical.rsi)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>EMA 9</span>
-          <strong>${money(technical.ema9)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>EMA 21</span>
-          <strong>${money(technical.ema21)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>EMA 50</span>
-          <strong>${money(technical.ema50)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>مارکیٹ ٹرینڈ</span>
-          <strong>${technical.trend}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>تکنیکی اسکور</span>
-          <strong>${technical.score}/100</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>بنیادی مالیاتی اسکور</span>
-          <strong>
-            ${fundamental.valid
-              ? fundamental.score + "/100"
-              : "ڈیٹا دستیاب نہیں"}
-          </strong>
-        </div>
-
-        <div class="detail-item">
-          <span>EPS</span>
-          <strong>${money(fundamental.eps)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>P/E Ratio</span>
-          <strong>${money(fundamental.pe)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Dividend Yield</span>
-          <strong>${percent(fundamental.dividend_yield)}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>رسک لیول</span>
-          <strong>${item ? item.risk : "--"}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Entry Price</span>
-          <strong>${item ? money(item.entry) : "--"}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Stop Loss</span>
-          <strong>${item ? money(item.stopLoss) : "--"}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Target 1</span>
-          <strong>${item ? money(item.target1) : "--"}</strong>
-        </div>
-
-        <div class="detail-item">
-          <span>Target 2</span>
-          <strong>${item ? money(item.target2) : "--"}</strong>
-        </div>
-
-      </div>
-
-      <p class="help-text">
-        ${item
-          ? escapeHTML(item.message)
-          : "اس شیئر کا مکمل اسکین ابھی نہیں ہوا۔"}
-      </p>
-
-      <p class="help-text">
-        آخری ڈیٹا تاریخ: ${escapeHTML(latest.date)}
-      </p>
-
-    `;
-
-  }
-
-  // Run complete stock scanner
-  function runScanner() {
-
-    const mode = $("scanMode").value;
-
-    $("scanStatus").textContent =
-      "تمام دستیاب شیئرز کا تجزیہ جاری ہے...";
-
-    if (PSXData.getTotalStocks() === 0) {
-
-      $("scanStatus").textContent =
-        "پہلے قیمتوں والی CSV فائل امپورٹ کریں۔";
-
-      return;
-
-    }
-
-    try {
-
-      scanResults = PSXScanner.scanAll(mode);
-
-      renderScanner(scanResults);
-
-      renderBestBuys(scanResults);
-
-      updateDashboard(scanResults);
-
-      $("scanStatus").textContent =
-        `اسکین مکمل! ${scanResults.length} شیئرز کا تجزیہ کیا گیا۔`;
-
-    } catch (error) {
-
-      $("scanStatus").textContent =
-        "اسکین میں خرابی: " + error.message;
-
-    }
-
-  }
-
-  // Refresh portfolio display
-  function renderPortfolio() {
-
-    const summary = PSXPortfolio.getSummary();
-
-    $("portfolioInvestment").textContent =
-      money(summary.totalInvestment);
-
-    $("portfolioHoldings").textContent =
-      money(summary.totalQuantity);
-
-    const tbody = $("portfolioTable");
-
-    const history = PSXPortfolio.getTransactionHistory();
-
-    if (!history.length) {
-
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="5" class="empty-row">
-            ابھی کوئی ٹرانزیکشن نہیں۔
-          </td>
-        </tr>
-      `;
-
-      return;
-
-    }
-
-    tbody.innerHTML = history.map(item => `
-
-      <tr>
-
-        <td>${escapeHTML(item.symbol)}</td>
-
-        <td class="${item.type === "BUY" ? "green" : "red"}">
-          ${item.type}
-        </td>
-
-        <td>${money(item.quantity)}</td>
-
-        <td>${money(item.price)}</td>
-
-        <td>${new Date(item.date).toLocaleDateString("en-PK")}</td>
-
-      </tr>
-
-    `).join("");
-
-  }
-
-  // Add portfolio transaction
-  function addPortfolioTransaction() {
-
-    try {
-
-      const transaction = PSXPortfolio.addTransaction(
-
-        $("portfolioSymbol").value,
-
-        $("portfolioType").value,
-
-        $("portfolioQty").value,
-
-        $("portfolioPrice").value
-
-      );
-
-      alert(
-        `${transaction.symbol} کی ${transaction.type} ٹرانزیکشن محفوظ ہوگئی۔`
-      );
-
-      $("portfolioSymbol").value = "";
       $("portfolioQty").value = "";
       $("portfolioPrice").value = "";
 
       renderPortfolio();
-
     } catch (error) {
-
-      alert(error.message);
-
+      alert("Portfolio Error: " + error.message);
     }
+  }
 
+  function renderPortfolio() {
+    try {
+      const summary = PSXPortfolio.getSummary();
+      const holdings = PSXPortfolio.getHoldings();
+
+      setText("portfolioInvestment", number(summary.investment).toFixed(2));
+      setText("portfolioHoldings", holdings.length);
+
+      const table = $("portfolioTable");
+      if (!table) return;
+
+      const body = table.tagName === "TBODY"
+        ? table
+        : table.querySelector("tbody");
+
+      if (!body) return;
+
+      body.innerHTML = holdings.map(item => `
+        <tr>
+          <td>${safe(item.symbol)}</td>
+          <td>${number(item.quantity).toFixed(2)}</td>
+          <td>${number(item.averagePrice).toFixed(2)}</td>
+          <td>${number(item.investment).toFixed(2)}</td>
+        </tr>
+      `).join("");
+    } catch (error) {
+      console.error("Portfolio render error:", error);
+    }
   }
 
   // Event listeners
-  function bindEvents() {
+  function setupEvents() {
+    $("importPriceBtn")?.addEventListener("click", importPriceFile);
+    $("importFundamentalBtn")?.addEventListener("click", importFundamentalFile);
+    $("scanBtn")?.addEventListener("click", runScanner);
+    $("addPortfolioBtn")?.addEventListener("click", addPortfolioTransaction);
 
-    $("importPriceBtn").addEventListener(
-      "click",
-      importPrices
-    );
+    $("signalFilter")?.addEventListener("change", () => {
+      const filter = $("signalFilter").value;
+      const results = filter === "ALL"
+        ? state.results
+        : state.results.filter(item =>
+            String(item.signal).toUpperCase() === filter
+          );
 
-    $("importFundamentalBtn").addEventListener(
-      "click",
-      importFundamentals
-    );
-
-    $("scanBtn").addEventListener(
-      "click",
-      runScanner
-    );
-
-    $("signalFilter").addEventListener(
-      "change",
-      () => renderScanner(scanResults)
-    );
-
-    $("addPortfolioBtn").addEventListener(
-      "click",
-      addPortfolioTransaction
-    );
-
+      renderResults(results);
+    });
   }
 
-  // Initialize application
+  // Start application
   function init() {
-
-    bindEvents();
-
+    setupEvents();
     updateDashboard();
-
     renderPortfolio();
 
-    const savedResults = PSXStorage.getLastScan();
-
-    if (savedResults.length) {
-
-      scanResults = savedResults;
-
-      renderScanner(scanResults);
-
-      renderBestBuys(scanResults);
-
-    }
-
+    status("JANJUA PSX SIGNAL PRO تیار ہے۔ CSV ڈیٹا امپورٹ کریں۔");
   }
 
-  return {
-    init,
+  // Public application interface
+  window.PSXApp = {
     runScanner,
+    updateDashboard,
     showStockDetails,
     renderPortfolio
   };
 
+  // Service Worker registration
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+      try {
+        await navigator.serviceWorker.register("./sw.js");
+        console.log("JANJUA PSX: Offline support activated.");
+      } catch (error) {
+        console.error("Service Worker registration failed:", error);
+      }
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
 })();
-
-// Start application
-document.addEventListener("DOMContentLoaded", () => {
-  App.init();
-});
-
-window.PSXApp = App;
-
