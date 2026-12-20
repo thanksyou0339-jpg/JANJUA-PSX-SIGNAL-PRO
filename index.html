@@ -3,1106 +3,424 @@
 <html lang="ur" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#071629">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>JANJUA PSX SIGNAL PRO</title>
-
 <style>
-:root{
-  --bg:#071629;
-  --panel:#10243b;
-  --panel2:#152d48;
-  --text:#f2f6fc;
-  --muted:#9fb2c8;
-  --green:#16c784;
-  --red:#ea3943;
-  --blue:#3182ce;
-  --border:#29425e;
-  --yellow:#f0b90b;
-}
+:root{--bg:#071426;--panel:#10243d;--panel2:#142c49;--line:#29435f;--text:#edf5ff;--muted:#a9bdd2;--green:#20d58a;--red:#ff6575;--yellow:#ffc857;--blue:#48a8ff}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:Arial,"Noto Nastaliq Urdu",sans-serif;
-}
-header{
-  padding:20px 14px;
-  text-align:center;
-  background:#0d2745;
-  border-bottom:2px solid var(--green);
-}
-header h1{
-  margin:0;
-  font-size:23px;
-  color:#fff;
-}
-header p{
-  margin:8px 0 0;
-  color:var(--muted);
-  font-size:13px;
-}
-.container{
-  max-width:1100px;
-  margin:auto;
-  padding:12px;
-}
-.panel{
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:14px;
-  margin-bottom:14px;
-}
-h2{
-  font-size:18px;
-  margin:0 0 13px;
-  color:#fff;
-}
-h3{font-size:15px}
-.stats{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:9px;
-}
-.stat{
-  background:var(--panel2);
-  padding:12px;
-  border-radius:9px;
-  text-align:center;
-}
-.stat small{
-  color:var(--muted);
-  display:block;
-  margin-bottom:6px;
-}
-.stat strong{
-  font-size:20px;
-}
-.green{color:var(--green)}
-.red{color:var(--red)}
-.yellow{color:var(--yellow)}
-.muted{color:var(--muted)}
-.tabs{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:8px;
-  margin-bottom:14px;
-}
-button{
-  border:0;
-  border-radius:8px;
-  padding:11px;
-  background:var(--blue);
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,"Noto Nastaliq Urdu",sans-serif}
+header{background:#0b2340;padding:20px 14px;text-align:center;border-bottom:2px solid var(--green)}
+header h1{margin:0;color:#fff;font-size:23px}
+header p{color:#b9cce0;margin:8px 0 0;font-size:13px}
+.container{max-width:1200px;margin:auto;padding:12px}
+.notice{background:#332b16;color:#ffe6a4;border:1px solid #80672b;padding:12px;border-radius:10px;font-size:13px;line-height:1.8;margin:12px 0}
+.section{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:14px;margin:13px 0}
+.section h2{font-size:18px;margin:0 0 13px;color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:9px}
+.stat{background:var(--panel2);border:1px solid var(--line);padding:13px;border-radius:10px}
+.stat small{display:block;color:var(--muted);font-size:12px}
+.stat strong{display:block;font-size:22px;margin-top:7px;direction:ltr;text-align:right}
+.green{color:var(--green)}.red{color:var(--red)}.yellow{color:var(--yellow)}.blue{color:var(--blue)}
+button,.filelabel{background:#087d60;color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:bold;cursor:pointer;font-size:13px}
+button.secondary{background:#294563}
+button.danger{background:#a93648}
 button:disabled{opacity:.5}
-button.green-btn{background:#087c56}
-button.red-btn{background:#a72c36}
-button.gray-btn{background:#344b65}
-button.yellow-btn{background:#987400}
-input,select{
-  width:100%;
-  padding:11px;
-  border-radius:7px;
-  border:1px solid var(--border);
-  background:#091b2d;
-  color:white;
-  margin:5px 0 12px;
-  font-size:14px;
-}
-label{
-  color:var(--muted);
-  font-size:13px;
-}
-.table-wrap{
-  width:100%;
-  overflow-x:auto;
-}
-table{
-  width:100%;
-  border-collapse:collapse;
-  min-width:580px;
-  font-size:13px;
-}
-th,td{
-  padding:10px 8px;
-  border-bottom:1px solid var(--border);
-  text-align:center;
-  white-space:nowrap;
-}
-th{
-  color:#b9cce0;
-  background:#142b44;
-}
-tr:hover{background:#1a3551}
-.stock-symbol{
-  color:#fff;
-  font-weight:bold;
-  cursor:pointer;
-}
-.badge{
-  display:inline-block;
-  padding:4px 7px;
-  border-radius:5px;
-  font-weight:bold;
-}
-.buy{background:#075a43;color:#57e6ad}
-.sell{background:#67242b;color:#ff9299}
-.wait{background:#51431a;color:#ffdf77}
-.section{display:none}
-.section.active{display:block}
-.grid2{
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:10px;
-}
-.notice{
-  background:#302a13;
-  border:1px solid #75611d;
-  color:#ffe08a;
-  padding:10px;
-  border-radius:8px;
-  font-size:12px;
-  line-height:1.8;
-}
-.status{
-  padding:10px;
-  border-radius:7px;
-  background:#091b2d;
-  font-size:13px;
-  line-height:1.8;
-  margin-top:10px;
-}
-.actions{
-  display:flex;
-  gap:6px;
-  justify-content:center;
-}
-.actions button{
-  padding:7px;
-  font-size:11px;
-}
-.small{font-size:12px;color:var(--muted)}
-footer{
-  text-align:center;
-  color:var(--muted);
-  font-size:11px;
-  padding:20px;
-}
-@media(min-width:650px){
-  .stats{grid-template-columns:repeat(4,1fr)}
-  .tabs{grid-template-columns:repeat(4,1fr)}
-}
+input,select{background:#081a2e;color:white;border:1px solid #38536f;border-radius:8px;padding:10px;width:100%;min-width:0}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:650px;font-size:12px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}
+th{background:#193653;color:#dcecff;position:sticky;top:0}
+tr:hover td{background:#17324f}
+.symbol{font-weight:bold;color:#fff;cursor:pointer}
+.signal{font-weight:bold}
+.buy{color:var(--green)}.sell{color:var(--red)}.wait{color:var(--yellow)}
+.muted{color:var(--muted);font-size:12px;line-height:1.8}
+.empty{text-align:center;color:var(--muted);padding:20px}
+.detailbox{background:#0a1c31;border:1px solid var(--line);padding:12px;border-radius:10px;margin-top:10px;line-height:1.9}
+.footer{text-align:center;color:#8199b2;padding:20px;font-size:12px}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+@media(max-width:500px){header h1{font-size:19px}.section{padding:11px}.stat strong{font-size:19px}}
 </style>
 </head>
-
 <body>
-
 <header>
-  <h1>JANJUA PSX SIGNAL PRO</h1>
-  <p>Pakistan Stock Exchange • Market Watch • Investment Ledger</p>
+<h1>JANJUA PSX SIGNAL PRO</h1>
+<p>Pakistan Stock Exchange • Market Scanner • Investment Ledger</p>
 </header>
 
 <div class="container">
-
-  <!-- MARKET STATUS -->
-  <div class="panel">
-    <div class="stats">
-      <div class="stat">
-        <small>کل شیئرز</small>
-        <strong id="totalStocks">0</strong>
-      </div>
-      <div class="stat">
-        <small>اوپر جانے والے</small>
-        <strong class="green" id="advancers">0</strong>
-      </div>
-      <div class="stat">
-        <small>نیچے جانے والے</small>
-        <strong class="red" id="decliners">0</strong>
-      </div>
-      <div class="stat">
-        <small>آخری اپ ڈیٹ</small>
-        <strong id="lastUpdate" style="font-size:13px">--</strong>
-      </div>
-    </div>
-
-    <div class="status" id="marketStatus">
-      مارکیٹ ڈیٹا حاصل کیا جا رہا ہے...
-    </div>
-
-    <button id="refreshBtn" style="width:100%;margin-top:10px">
-      ↻ مارکیٹ ڈیٹا ریفریش کریں
-    </button>
-  </div>
-
-  <!-- MARKET SECTIONS -->
-  <div class="panel">
-    <h2>پاکستان اسٹاک مارکیٹ</h2>
-    <div class="tabs">
-      <button onclick="showSection('gainers')">Top 20 Gainers</button>
-      <button onclick="showSection('losers')">Top 20 Losers</button>
-      <button onclick="showSection('active')">Top 20 Active</button>
-      <button onclick="showSection('best')">Best 20 Shares</button>
-    </div>
-
-    <div id="gainers" class="section active">
-      <h3 class="green">آج سب سے زیادہ اوپر جانے والے 20 شیئرز</h3>
-      <div id="gainersTable" class="table-wrap"></div>
-    </div>
-
-    <div id="losers" class="section">
-      <h3 class="red">آج سب سے زیادہ نیچے جانے والے 20 شیئرز</h3>
-      <div id="losersTable" class="table-wrap"></div>
-    </div>
-
-    <div id="active" class="section">
-      <h3>سب سے زیادہ Volume والے 20 شیئرز</h3>
-      <div id="activeTable" class="table-wrap"></div>
-    </div>
-
-    <div id="best" class="section">
-      <h3 class="green">بہتر 20 امیدوار</h3>
-      <p class="small">یہ ابتدائی چھانٹی ہے، منافع کی ضمانت یا حتمی خریداری کی سفارش نہیں۔</p>
-      <div id="bestTable" class="table-wrap"></div>
-    </div>
-  </div>
-
-  <!-- STOCK DETAILS -->
-  <div class="panel" id="detailsPanel">
-    <h2>5. شیئر کی تفصیل</h2>
-    <div id="stockDetails" class="status">
-      کسی بھی شیئر کے نام پر کلک کریں۔
-    </div>
-  </div>
-
-  <!-- INVESTMENT -->
-  <div class="panel">
-    <h2>7. میری سرمایہ کاری اور منافع / نقصان</h2>
-
-    <div class="notice">
-      اپنی ابتدائی رقم، کمیشن اور دیگر فیس درج کریں۔ خرید و فروخت کا حساب پاکستانی روپے میں محفوظ ہوگا۔
-    </div>
-
-    <div class="grid2" style="margin-top:12px">
-      <div>
-        <label>ابتدائی سرمایہ (PKR)</label>
-        <input id="initialCash" type="number" min="0" step="0.01" placeholder="مثلاً 100000">
-      </div>
-      <div>
-        <label>بروکر کمیشن (%)</label>
-        <input id="commissionRate" type="number" min="0" step="0.001" value="0.15">
-      </div>
-    </div>
-
-    <button class="green-btn" onclick="saveSettings()" style="width:100%">
-      سرمایہ اور کمیشن محفوظ کریں
-    </button>
-
-    <hr style="border-color:var(--border);margin:16px 0">
-
-    <h3>خرید و فروخت کا اندراج</h3>
-
-    <label>شیئر کا نام / Symbol</label>
-    <input id="tradeSymbol" list="symbolList" placeholder="مثلاً HBL, OGDC, MARI">
-    <datalist id="symbolList"></datalist>
-
-    <div class="grid2">
-      <div>
-        <label>ٹرانزیکشن</label>
-        <select id="tradeType">
-          <option value="BUY">BUY - خریداری</option>
-          <option value="SELL">SELL - فروخت</option>
-        </select>
-      </div>
-      <div>
-        <label>شیئرز کی تعداد</label>
-        <input id="tradeQty" type="number" min="0.000001" step="any" placeholder="مثلاً 100">
-      </div>
-    </div>
-
-    <div class="grid2">
-      <div>
-        <label>فی شیئر خرید / فروخت ریٹ (PKR)</label>
-        <input id="tradePrice" type="number" min="0" step="any" placeholder="مثلاً 250">
-      </div>
-      <div>
-        <label>اضافی فیس / ٹیکس (PKR)</label>
-        <input id="otherFee" type="number" min="0" step="any" value="0">
-      </div>
-    </div>
-
-    <button class="green-btn" onclick="addTrade()" style="width:100%">
-      ٹرانزیکشن محفوظ کریں
-    </button>
-
-    <div id="tradeMessage" class="status">
-      خرید و فروخت کا ریکارڈ یہاں محفوظ ہوگا۔
-    </div>
-
-    <h3>سرمایہ کاری کا خلاصہ</h3>
-
-    <div class="stats">
-      <div class="stat">
-        <small>باقی کیش</small>
-        <strong id="cashBalance">0</strong>
-      </div>
-      <div class="stat">
-        <small>شیئرز کی موجودہ ویلیو</small>
-        <strong id="marketValue">0</strong>
-      </div>
-      <div class="stat">
-        <small>خالص منافع / نقصان</small>
-        <strong id="netProfit">0</strong>
-      </div>
-      <div class="stat">
-        <small>کل فیس اور کمیشن</small>
-        <strong id="totalFees">0</strong>
-      </div>
-    </div>
-
-    <h3>میرے موجودہ شیئرز</h3>
-    <div class="table-wrap" id="holdingsTable"></div>
-
-    <h3>خرید و فروخت کی مکمل تاریخ</h3>
-    <div class="table-wrap" id="historyTable"></div>
-
-    <button class="gray-btn" onclick="exportLedger()" style="width:100%;margin-top:12px">
-      سرمایہ کاری کا ریکارڈ CSV میں محفوظ کریں
-    </button>
-  </div>
-
-  <!-- AUTO REFRESH -->
-  <div class="panel">
-    <h2>6. خودکار اپ ڈیٹ</h2>
-    <label>مارکیٹ ریفریش کا وقفہ</label>
-    <select id="refreshInterval">
-      <option value="60">ہر 60 سیکنڈ</option>
-      <option value="120">ہر 2 منٹ</option>
-      <option value="300">ہر 5 منٹ</option>
-    </select>
-    <button onclick="changeRefresh()" style="width:100%">
-      اپ ڈیٹ کا وقت محفوظ کریں
-    </button>
-  </div>
-
-  <div class="notice">
-    اہم: مارکیٹ ڈیٹا اور سگنلز صرف معلوماتی تجزیے کے لیے ہیں۔
-    خرید و فروخت سے پہلے خود تحقیق کریں۔ PSX ڈیٹا کے استعمال کی متعلقہ اجازت اور شرائط کا خیال رکھیں۔
-  </div>
-
+<div class="notice">
+⚠️ ڈیٹا کی وضاحت: یہ ایپ آپ کی امپورٹ کردہ CSV فائل سے شیئرز کا تجزیہ کرتی ہے۔ خودکار ریفریش فہرستوں اور تجزیے کو دوبارہ بناتا ہے، نیا لائیو PSX ریٹ حاصل نہیں کرتا۔ ڈیٹا کی تاریخ ضرور چیک کریں۔
 </div>
 
-<footer>
-  JANJUA PSX SIGNAL PRO • Personal Investment Dashboard
-</footer>
+<section class="section">
+<h2>📊 1۔ PSX مارکیٹ کا خلاصہ</h2>
+<div class="cards">
+<div class="stat"><small>کل شیئرز</small><strong id="totalStocks">0</strong></div>
+<div class="stat"><small>تیزی والے شیئرز</small><strong class="green" id="advancers">0</strong></div>
+<div class="stat"><small>مندی والے شیئرز</small><strong class="red" id="decliners">0</strong></div>
+<div class="stat"><small>بغیر تبدیلی</small><strong class="yellow" id="unchanged">0</strong></div>
+</div>
+<div class="actions">
+<button onclick="document.getElementById('priceFile').click()">📁 قیمتوں کی CSV امپورٹ کریں</button>
+<button class="secondary" onclick="refreshAnalysis()">🔄 تجزیہ ریفریش کریں</button>
+<button class="secondary" onclick="exportMarketCSV()">⬇️ مارکیٹ CSV ایکسپورٹ</button>
+<input type="file" id="priceFile" accept=".csv,text/csv" hidden>
+</div>
+<p class="muted" id="dataInfo">ابھی کوئی مارکیٹ ڈیٹا امپورٹ نہیں ہوا۔</p>
+<p class="muted">اگلا خودکار تجزیہ: <span id="refreshCountdown">60</span> سیکنڈ</p>
+</section>
+
+<section class="section">
+<h2>📈 2۔ ٹاپ 20 گینرز</h2>
+<div class="tablewrap"><table><thead><tr><th>شیئر</th><th>آخری قیمت</th><th>تبدیلی %</th><th>حجم</th><th>تفصیل</th></tr></thead><tbody id="gainersTable"><tr><td colspan="5" class="empty">ڈیٹا دستیاب نہیں</td></tr></tbody></table></div>
+</section>
+
+<section class="section">
+<h2>📉 3۔ ٹاپ 20 لوزرز</h2>
+<div class="tablewrap"><table><thead><tr><th>شیئر</th><th>آخری قیمت</th><th>تبدیلی %</th><th>حجم</th><th>تفصیل</th></tr></thead><tbody id="losersTable"><tr><td colspan="5" class="empty">ڈیٹا دستیاب نہیں</td></tr></tbody></table></div>
+</section>
+
+<section class="section">
+<h2>🔥 4۔ ٹاپ 20 ایکٹو شیئرز</h2>
+<div class="tablewrap"><table><thead><tr><th>شیئر</th><th>آخری قیمت</th><th>حجم</th><th>تبدیلی %</th><th>تفصیل</th></tr></thead><tbody id="activeTable"><tr><td colspan="5" class="empty">ڈیٹا دستیاب نہیں</td></tr></tbody></table></div>
+</section>
+
+<section class="section">
+<h2>🏆 5۔ بہترین 20 شیئرز</h2>
+<p class="muted">یہ فہرست قیمت کی تبدیلی، دستیاب حجم اور سابقہ قیمتوں کی بنیاد پر ایک سادہ اسکریننگ ہے۔ یہ خریداری کی ضمانت یا یقینی سرمایہ کاری مشورہ نہیں۔</p>
+<div class="tablewrap"><table><thead><tr><th>نمبر</th><th>شیئر</th><th>آخری قیمت</th><th>تبدیلی %</th><th>اسکور</th><th>اشارہ</th><th>تفصیل</th></tr></thead><tbody id="bestTable"><tr><td colspan="7" class="empty">ڈیٹا دستیاب نہیں</td></tr></tbody></table></div>
+<div id="stockDetails" class="detailbox">کسی شیئر کے نام پر کلک کریں، اس کی تفصیل یہاں نظر آئے گی۔</div>
+</section>
+
+<section class="section">
+<h2>📥 CSV فائل کا طریقہ</h2>
+<p class="muted">
+قیمتوں والی CSV فائل میں یہ کالم ہونے چاہئیں:
+</p>
+<p style="direction:ltr;text-align:left;background:#081a2e;padding:12px;border-radius:8px;overflow:auto">symbol,date,open,high,low,close,volume</p>
+<p class="muted">
+مثال: OGDC,2026-12-18,285,290,282,288,1500000<br>
+ایک ہی شیئر کی متعدد تاریخوں کا ڈیٹا شامل کریں تو اس کی سابقہ قیمتوں کا موازنہ بھی کیا جا سکے گا۔ کالم نام یہی رکھیں۔
+</p>
+</section>
+
+<section class="section">
+<h2>💼 6۔ سرمایہ کاری لیجر / پورٹ فولیو</h2>
+<div class="grid">
+<div><label>ابتدائی سرمایہ (PKR)</label><input id="initialCash" type="number" min="0" value="100000"></div>
+<div><label>بروکر کمیشن (%)</label><input id="commissionRate" type="number" min="0" step="0.01" value="0.15"></div>
+</div>
+<hr>
+<h3 style="font-size:15px">نئی خرید / فروخت</h3>
+<div class="grid">
+<div><label>شیئر سمبل</label><input id="tradeSymbol" list="symbolList" placeholder="مثلاً OGDC" style="direction:ltr;text-align:left"><datalist id="symbolList"></datalist></div>
+<div><label>ٹرانزیکشن</label><select id="tradeType"><option value="BUY">خرید (BUY)</option><option value="SELL">فروخت (SELL)</option></select></div>
+<div><label>تعداد</label><input id="tradeQty" type="number" min="1" placeholder="مثلاً 100"></div>
+<div><label>فی شیئر قیمت (PKR)</label><input id="tradePrice" type="number" min="0.01" step="0.01" placeholder="مثلاً 250"></div>
+<div><label>اضافی فیس / ٹیکس (PKR)</label><input id="otherFee" type="number" min="0" step="0.01" value="0"></div>
+</div>
+<div class="actions">
+<button onclick="saveTrade()">ٹرانزیکشن محفوظ کریں</button>
+<button class="secondary" onclick="exportLedger()">لیجر CSV ڈاؤن لوڈ</button>
+</div>
+<p id="tradeMessage" class="muted"></p>
+<hr>
+<div class="cards">
+<div class="stat"><small>باقی کیش (PKR)</small><strong id="cashBalance">0</strong></div>
+<div class="stat"><small>موجودہ ہولڈنگز کی مالیت</small><strong id="marketValue">0</strong></div>
+<div class="stat"><small>مجموعی نیٹ منافع / نقصان</small><strong id="netProfit">0</strong></div>
+<div class="stat"><small>کل ادا شدہ فیس</small><strong id="totalFees">0</strong></div>
+</div>
+<p class="muted">موجودہ ہولڈنگز کی مالیت امپورٹ شدہ تازہ ترین قیمت سے نکالی جاتی ہے۔ اگر کسی شیئر کا ریٹ موجود نہ ہو تو اس کی مالیت دستیاب نہیں دکھائی جائے گی۔</p>
+
+<h3 style="font-size:15px;margin-top:20px">موجودہ ہولڈنگز</h3>
+<div class="tablewrap"><table><thead><tr><th>شیئر</th><th>تعداد</th><th>اوسط خرید</th><th>موجودہ ریٹ</th><th>مالیت</th><th>غیر حقیقی P/L</th></tr></thead><tbody id="holdingsTable"><tr><td colspan="6" class="empty">ابھی کوئی ہولڈنگ نہیں</td></tr></tbody></table></div>
+
+<h3 style="font-size:15px;margin-top:20px">ٹرانزیکشن ہسٹری</h3>
+<div class="tablewrap"><table><thead><tr><th>تاریخ</th><th>شیئر</th><th>قسم</th><th>تعداد</th><th>قیمت</th><th>کمیشن</th><th>اضافی فیس</th><th>کل رقم</th></tr></thead><tbody id="historyTable"><tr><td colspan="8" class="empty">ابھی کوئی ٹرانزیکشن نہیں</td></tr></tbody></table></div>
+<div class="actions"><button class="danger" onclick="clearLedger()">تمام ٹرانزیکشنز ختم کریں</button></div>
+</section>
+
+<section class="section">
+<h2>⚠️ 7۔ رسک ڈسکلیمر</h2>
+<p class="muted">اس ایپ کے اسکور اور اشارے صرف دستیاب قیمتوں اور حجم کی بنیاد پر سادہ تجزیاتی معلومات ہیں۔ BUY یا WAIT کا اشارہ منافع کی ضمانت نہیں۔ شیئر مارکیٹ میں سرمایہ ضائع ہونے کا خطرہ موجود ہے۔ کسی بھی سرمایہ کاری سے پہلے اپنی تحقیق کریں۔</p>
+</section>
+<div class="footer">JANJUA PSX SIGNAL PRO • Pakistan Stock Exchange Analysis</div>
+</div>
 
 <script>
 "use strict";
 
-/* =====================================
-   JANJUA PSX SIGNAL PRO
-   Single File Application
-===================================== */
+const STORAGE_KEY = "janjua_psx_single_v2";
+const LEDGER_KEY = "janjua_psx_ledger_v2";
+let marketData = [];
+let lastImported = "";
+let countdown = 60;
 
-const PSX_URL = "https://dps.psx.com.pk/market-watch";
-const STORAGE_KEY = "janjua_psx_single_v1";
+const $ = id => document.getElementById(id);
+const money = n => Number(n||0).toLocaleString("en-PK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const number = n => Number(n||0).toLocaleString("en-PK");
+const pct = n => (Number(n||0)>=0?"+":"")+Number(n||0).toFixed(2)+"%";
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const symbolKey = s => String(s||"").trim().toUpperCase();
 
-let marketStocks = [];
-let refreshTimer = null;
-
-let appData = {
-  initialCash: 0,
-  commissionRate: 0.15,
-  otherSettings: {},
-  trades: [],
-  refreshInterval: 60
-};
-
-function money(value){
-  return Number(value || 0).toLocaleString("en-PK", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  });
-}
-
-function num(value){
-  if(value === null || value === undefined) return 0;
-  const cleaned = String(value).replace(/,/g,"").replace(/%/g,"").trim();
-  const n = Number(cleaned);
-  return Number.isFinite(n) ? n : 0;
-}
-
-function safe(value){
-  return String(value ?? "").replace(/[&<>"']/g, c => ({
-    "&":"&amp;",
-    "<":"&lt;",
-    ">":"&gt;",
-    '"':"&quot;",
-    "'":"&#039;"
-  })[c]);
-}
-
-function saveData(){
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-}
-
-function loadData(){
-  try{
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if(saved && typeof saved === "object"){
-      appData = {...appData, ...saved};
-      if(!Array.isArray(appData.trades)) appData.trades = [];
-    }
-  }catch(e){
-    console.error("Storage error",e);
+function parseCSV(text){
+ const lines = text.replace(/^\uFEFF/,"").split(/\r?\n/).filter(x=>x.trim());
+ if(lines.length<2) throw new Error("CSV فائل میں ڈیٹا موجود نہیں۔");
+ function splitLine(line){
+  let out=[],cur="",quoted=false;
+  for(let i=0;i<line.length;i++){
+   const c=line[i];
+   if(c==='"' && line[i+1]==='"' && quoted){cur+='"';i++;}
+   else if(c==='"') quoted=!quoted;
+   else if(c===","&&!quoted){out.push(cur.trim());cur="";}
+   else cur+=c;
   }
-
-  document.getElementById("initialCash").value = appData.initialCash;
-  document.getElementById("commissionRate").value = appData.commissionRate;
-  document.getElementById("refreshInterval").value = appData.refreshInterval;
-}
-
-/* =====================================
-   MARKET DATA
-===================================== */
-
-function parseMarketHTML(html){
-  const doc = new DOMParser().parseFromString(html,"text/html");
-
-  const tables = [...doc.querySelectorAll("table")];
-
-  let table = tables.find(t =>
-    t.querySelector('[data-name="symbol"]') ||
-    t.querySelector('th[data-name="symbol"]')
-  );
-
-  if(!table) table = tables[0];
-  if(!table) throw new Error("PSX Market Watch table نہیں ملا۔");
-
-  const rows = [...table.querySelectorAll("tbody tr")];
-
-  const output = [];
-
-  for(const row of rows){
-    const cells = [...row.querySelectorAll("td")];
-    if(!cells.length) continue;
-
-    const obj = {};
-
-    cells.forEach(cell => {
-      const key =
-        cell.getAttribute("data-name") ||
-        cell.getAttribute("data-column") ||
-        cell.getAttribute("aria-label");
-
-      if(key){
-        obj[key.toLowerCase()] =
-          cell.getAttribute("data-order") ??
-          cell.getAttribute("data-value") ??
-          cell.textContent.trim();
-      }
-    });
-
-    // Support tables with data-name on child elements
-    row.querySelectorAll("[data-name]").forEach(el => {
-      const key = el.getAttribute("data-name");
-      if(key){
-        obj[key.toLowerCase()] =
-          el.getAttribute("data-order") ??
-          el.getAttribute("data-value") ??
-          el.textContent.trim();
-      }
-    });
-
-    const symbol = String(
-      obj.symbol || cells[0]?.textContent || ""
-    ).trim();
-
-    if(!symbol || symbol.toLowerCase() === "symbol") continue;
-
-    const find = (...keys) => {
-      for(const key of keys){
-        if(obj[key] !== undefined) return num(obj[key]);
-      }
-      return 0;
-    };
-
-    const stock = {
-      symbol,
-      sector: obj.sector || "",
-      ldcp: find("ldcp"),
-      open: find("open"),
-      high: find("high"),
-      low: find("low"),
-      close: find("close","current"),
-      change: find("change"),
-      percent: find("percentchange","percent_change","change%"),
-      volume: find("volume")
-    };
-
-    // If percent change is not supplied, calculate from LDCP.
-    if(!stock.percent && stock.ldcp && stock.change){
-      stock.percent = stock.change / stock.ldcp * 100;
-    }
-
-    if(!stock.close){
-      stock.close = stock.open || stock.ldcp;
-    }
-
-    if(stock.symbol && stock.close >= 0){
-      output.push(stock);
-    }
-  }
-
-  return output;
-}
-
-async function fetchMarket(){
-  const status = document.getElementById("marketStatus");
-  const button = document.getElementById("refreshBtn");
-
-  button.disabled = true;
-  status.textContent = "PSX سے مارکیٹ ڈیٹا حاصل کیا جا رہا ہے...";
-
-  try{
-    const response = await fetch(PSX_URL,{
-      method:"GET",
-      cache:"no-store",
-      headers:{
-        "X-Requested-With":"XMLHttpRequest"
-      }
-    });
-
-    if(!response.ok){
-      throw new Error("PSX سرور نے جواب نہیں دیا: HTTP " + response.status);
-    }
-
-    const html = await response.text();
-    const stocks = parseMarketHTML(html);
-
-    if(!stocks.length){
-      throw new Error("مارکیٹ ڈیٹا خالی ہے یا اس کی ساخت تبدیل ہو گئی ہے۔");
-    }
-
-    marketStocks = stocks;
-
-    renderMarket();
-    renderSymbolList();
-    updatePortfolio();
-
-    const now = new Date();
-
-    document.getElementById("lastUpdate").textContent =
-      now.toLocaleTimeString("en-PK");
-
-    status.innerHTML =
-      '<span class="green">ڈیٹا موصول ہوگیا۔</span> '+
-      stocks.length+" شیئرز حاصل ہوئے۔";
-
-  }catch(error){
-    console.error(error);
-
-    status.innerHTML =
-      '<span class="red">براہ راست ڈیٹا حاصل نہیں ہو سکا۔</span><br>'+
-      safe(error.message)+
-      '<br>ممکنہ وجہ: PSX سرور کی CORS یا رسائی کی پابندی۔'+
-      '<br><a href="https://dps.psx.com.pk/" target="_blank" rel="noopener" style="color:#7db9ff">PSX Data Portal کھولیں</a>'+
-      '<br>یہ ایپ فرضی مارکیٹ ریٹس نہیں دکھائے گی۔';
-
-  }finally{
-    button.disabled = false;
-  }
-}
-
-/* =====================================
-   MARKET TABLES
-===================================== */
-
-function tableHTML(stocks){
-  if(!stocks.length){
-    return '<p class="muted">ابھی مارکیٹ ڈیٹا دستیاب نہیں۔</p>';
-  }
-
-  return `
-  <table>
-    <thead>
-      <tr>
-        <th>نمبر</th>
-        <th>شیئر</th>
-        <th>قیمت</th>
-        <th>تبدیلی</th>
-        <th>فیصد</th>
-        <th>Volume</th>
-      </tr>
-    </thead>
-    <tbody>
-    ${stocks.map((s,i)=>`
-      <tr>
-        <td>${i+1}</td>
-        <td>
-          <span class="stock-symbol" onclick="showStock('${safe(s.symbol)}')">
-            ${safe(s.symbol)}
-          </span>
-        </td>
-        <td>${money(s.close)}</td>
-        <td class="${s.change>=0?'green':'red'}">${money(s.change)}</td>
-        <td class="${s.percent>=0?'green':'red'}">${s.percent.toFixed(2)}%</td>
-        <td>${Math.round(s.volume).toLocaleString("en-PK")}</td>
-      </tr>
-    `).join("")}
-    </tbody>
-  </table>`;
-}
-
-function renderMarket(){
-  const sorted = [...marketStocks];
-
-  const gainers = sorted
-    .filter(s=>s.percent>0)
-    .sort((a,b)=>b.percent-a.percent)
-    .slice(0,20);
-
-  const losers = sorted
-    .filter(s=>s.percent<0)
-    .sort((a,b)=>a.percent-b.percent)
-    .slice(0,20);
-
-  const active = sorted
-    .sort((a,b)=>b.volume-a.volume)
-    .slice(0,20);
-
-  // Simple screening score, not a guaranteed forecast.
-  const maxVolume = Math.max(1,...sorted.map(s=>s.volume));
-
-  const best = sorted
-    .filter(s=>s.close>0 && s.percent>0)
-    .map(s=>{
-      const volumeScore = s.volume/maxVolume*30;
-      const momentumScore = Math.max(0,Math.min(70,50+s.percent*5));
-      return {
-        ...s,
-        score:volumeScore+momentumScore
-      };
-    })
-    .sort((a,b)=>b.score-a.score)
-    .slice(0,20);
-
-  document.getElementById("gainersTable").innerHTML = tableHTML(gainers);
-  document.getElementById("losersTable").innerHTML = tableHTML(losers);
-  document.getElementById("activeTable").innerHTML = tableHTML(active);
-
-  document.getElementById("bestTable").innerHTML = best.length
-    ? tableHTML(best)
-    : '<p class="muted">مثبت تبدیلی والے شیئرز دستیاب نہیں۔</p>';
-
-  document.getElementById("totalStocks").textContent = sorted.length;
-  document.getElementById("advancers").textContent =
-    sorted.filter(s=>s.percent>0).length;
-  document.getElementById("decliners").textContent =
-    sorted.filter(s=>s.percent<0).length;
-}
-
-function showSection(id){
-  document.querySelectorAll(".section").forEach(el=>{
-    el.classList.remove("active");
-  });
-  document.getElementById(id).classList.add("active");
-}
-
-function showStock(symbol){
-  const stock = marketStocks.find(s=>s.symbol===symbol);
-  if(!stock) return;
-
-  let signal = "WAIT";
-  let signalClass = "wait";
-
-  if(stock.percent>1 && stock.volume>0){
-    signal = "BUY";
-    signalClass = "buy";
-  }else if(stock.percent < -1){
-    signal = "SELL";
-    signalClass = "sell";
-  }
-
-  const stopLoss = stock.close * 0.97;
-  const target = stock.close * 1.05;
-
-  document.getElementById("stockDetails").innerHTML = `
-    <h3>${safe(stock.symbol)}</h3>
-    <p>سیکٹر: ${safe(stock.sector || "دستیاب نہیں")}</p>
-    <p>موجودہ قیمت: <strong>${money(stock.close)} PKR</strong></p>
-    <p>گزشتہ کلوز: ${money(stock.ldcp)}</p>
-    <p>آج کی تبدیلی: <span class="${stock.change>=0?'green':'red'}">${money(stock.change)}</span></p>
-    <p>تبدیلی فیصد: ${stock.percent.toFixed(2)}%</p>
-    <p>Volume: ${Math.round(stock.volume).toLocaleString("en-PK")}</p>
-    <p>ابتدائی سگنل: <span class="badge ${signalClass}">${signal}</span></p>
-    <p>مثالی Entry: ${money(stock.close)}</p>
-    <p>مثالی Stop Loss: ${money(stopLoss)}</p>
-    <p>مثالی Target: ${money(target)}</p>
-    <p class="small">یہ سادہ قیمت پر مبنی اسکریننگ ہے۔ یہ مکمل تکنیکی تجزیہ یا یقینی ٹریڈ سگنل نہیں۔</p>
-    <button class="green-btn" onclick="prepareTrade('${safe(stock.symbol)}',${stock.close})">
-      اس شیئر کی خرید / فروخت درج کریں
-    </button>
-  `;
-
-  document.getElementById("detailsPanel").scrollIntoView({
-    behavior:"smooth",
-    block:"start"
-  });
-}
-
-function renderSymbolList(){
-  document.getElementById("symbolList").innerHTML =
-    marketStocks.map(s=>`<option value="${safe(s.symbol)}">`).join("");
-}
-
-function prepareTrade(symbol,price){
-  document.getElementById("tradeSymbol").value = symbol;
-  document.getElementById("tradePrice").value = price;
-  document.getElementById("tradeType").value = "BUY";
-  document.getElementById("tradeSymbol").scrollIntoView({
-    behavior:"smooth",
-    block:"center"
-  });
-}
-
-/* =====================================
-   SETTINGS
-===================================== */
-
-function saveSettings(){
-  const cash = num(document.getElementById("initialCash").value);
-  const commission = num(document.getElementById("commissionRate").value);
-
-  if(cash<0 || commission<0){
-    alert("درست رقم درج کریں۔");
-    return;
-  }
-
-  appData.initialCash = cash;
-  appData.commissionRate = commission;
-
-  saveData();
-  updatePortfolio();
-
-  alert("سرمایہ اور کمیشن محفوظ ہوگئے۔");
-}
-
-/* =====================================
-   BUY / SELL LEDGER
-===================================== */
-
-function addTrade(){
-  const symbol = document.getElementById("tradeSymbol").value.trim().toUpperCase();
-  const type = document.getElementById("tradeType").value;
-  const qty = num(document.getElementById("tradeQty").value);
-  const price = num(document.getElementById("tradePrice").value);
-  const otherFee = num(document.getElementById("otherFee").value);
-
-  const message = document.getElementById("tradeMessage");
-
-  if(!symbol || qty<=0 || price<=0 || otherFee<0){
-    message.textContent = "براہ کرم درست Symbol، تعداد، قیمت اور فیس درج کریں۔";
-    return;
-  }
-
-  const holdings = calculateLedger().holdings;
-  const currentQty = holdings[symbol]?.qty || 0;
-
-  if(type==="SELL" && qty>currentQty){
-    message.textContent =
-      "آپ کے پاس اس شیئر کے صرف "+currentQty+" شیئر موجود ہیں۔";
-    return;
-  }
-
-  const gross = qty*price;
-  const commission = gross*(appData.commissionRate/100);
-  const totalFee = commission+otherFee;
-
-  const trade = {
-    id:Date.now()+"_"+Math.random().toString(16).slice(2),
-    symbol,
-    type,
-    qty,
-    price,
-    gross,
-    commission,
-    otherFee,
-    totalFee,
-    date:new Date().toISOString()
-  };
-
-  appData.trades.push(trade);
-
-  saveData();
-  updatePortfolio();
-
-  document.getElementById("tradeQty").value = "";
-  document.getElementById("tradePrice").value = "";
-  document.getElementById("otherFee").value = "0";
-
-  message.innerHTML =
-    '<span class="green">ٹرانزیکشن محفوظ ہوگئی۔</span><br>'+
-    'کل رقم: '+money(gross)+' روپے<br>'+
-    'کمیشن اور فیس: '+money(totalFee)+' روپے';
-}
-
-function calculateLedger(){
-  const holdings = {};
-  let cash = appData.initialCash || 0;
-  let totalFees = 0;
-  let realizedProfit = 0;
-  let totalBuy = 0;
-  let totalSell = 0;
-
-  for(const t of appData.trades){
-    if(!holdings[t.symbol]){
-      holdings[t.symbol] = {
-        qty:0,
-        cost:0,
-        average:0
-      };
-    }
-
-    const h = holdings[t.symbol];
-
-    totalFees += t.totalFee;
-
-    if(t.type==="BUY"){
-      const totalCost = t.gross+t.totalFee;
-
-      cash -= totalCost;
-      totalBuy += t.gross;
-
-      h.cost += totalCost;
-      h.qty += t.qty;
-      h.average = h.qty ? h.cost/h.qty : 0;
-
-    }else if(t.type==="SELL"){
-      const averageCost = h.qty ? h.cost/h.qty : 0;
-      const costRemoved = averageCost*t.qty;
-      const netSale = t.gross-t.totalFee;
-
-      cash += netSale;
-      totalSell += t.gross;
-
-      realizedProfit += netSale-costRemoved;
-
-      h.qty -= t.qty;
-      h.cost -= costRemoved;
-
-      if(h.qty<0.0000001){
-        h.qty=0;
-        h.cost=0;
-      }
-
-      h.average = h.qty ? h.cost/h.qty : 0;
-    }
-  }
-
+  out.push(cur.trim());return out;
+ }
+ const headers=splitLine(lines[0]).map(x=>x.toLowerCase().trim());
+ const required=["symbol","date","open","high","low","close","volume"];
+ const missing=required.filter(x=>!headers.includes(x));
+ if(missing.length) throw new Error("یہ کالم غائب ہیں: "+missing.join(", "));
+ return lines.slice(1).map(line=>{
+  const cells=splitLine(line),o={};
+  headers.forEach((h,i)=>o[h]=cells[i]??"");
   return {
-    holdings,
-    cash,
-    totalFees,
-    realizedProfit,
-    totalBuy,
-    totalSell
+   symbol:symbolKey(o.symbol),date:o.date,
+   open:Number(o.open),high:Number(o.high),low:Number(o.low),
+   close:Number(o.close),volume:Number(String(o.volume).replace(/,/g,""))
   };
+ }).filter(x=>x.symbol&&x.close>0&&Number.isFinite(x.close));
 }
+
+$("priceFile").addEventListener("change",async e=>{
+ const file=e.target.files[0];if(!file)return;
+ try{
+  const rows=parseCSV(await file.text());
+  if(!rows.length)throw new Error("درست قیمتوں کا ڈیٹا نہیں ملا۔");
+  marketData=rows;
+  lastImported=new Date().toLocaleString("en-PK");
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({rows,lastImported}));
+  refreshAnalysis();
+  $("dataInfo").textContent=`${rows.length} ریکارڈ امپورٹ ہوئے۔ فائل: ${file.name} | امپورٹ: ${lastImported}`;
+ }catch(err){alert("CSV امپورٹ نہیں ہو سکی: "+err.message);}
+ e.target.value="";
+});
+
+function latestBySymbol(){
+ const groups={};
+ marketData.forEach(r=>{
+  (groups[r.symbol]??=[]).push(r);
+ });
+ const out=[];
+ Object.keys(groups).forEach(symbol=>{
+  const arr=groups[symbol].sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+  const last=arr[arr.length-1],prev=arr.length>1?arr[arr.length-2]:null;
+  const change=prev&&prev.close>0?((last.close-prev.close)/prev.close)*100:0;
+  const first=arr.length>1?arr[0]:null;
+  const periodChange=first&&first.close>0?((last.close-first.close)/first.close)*100:change;
+  out.push({...last,previous:prev?.close||null,change,periodChange,records:arr.length});
+ });
+ return out;
+}
+
+function signalFor(s){
+ if(s.change>1 && s.periodChange>=0)return "BUY";
+ if(s.change< -1)return "SELL";
+ return "WAIT";
+}
+function scoreFor(s,maxVol){
+ const changeScore=Math.max(0,Math.min(40,20+s.change*5));
+ const volScore=maxVol>0?Math.min(30,(s.volume/maxVol)*30):0;
+ const trendScore=s.periodChange>0?Math.min(30,15+s.periodChange*2):Math.max(0,15+s.periodChange*2);
+ return Math.round(Math.max(0,Math.min(100,changeScore+volScore+trendScore)));
+}
+function renderRows(id,rows,kind){
+ const body=$(id);
+ if(!rows.length){body.innerHTML=`<tr><td colspan="7" class="empty">ڈیٹا دستیاب نہیں</td></tr>`;return;}
+ body.innerHTML=rows.map((s,i)=>{
+  const positive=s.change>=0;
+  const detail=`<button class="secondary" onclick="showDetails('${esc(s.symbol)}')">تفصیل</button>`;
+  if(kind==="best")return `<tr><td>${i+1}</td><td class="symbol" onclick="showDetails('${esc(s.symbol)}')">${esc(s.symbol)}</td><td>${money(s.close)}</td><td class="${positive?'green':'red'}">${pct(s.change)}</td><td>${s.score}/100</td><td class="signal ${s.signal.toLowerCase()}">${s.signal}</td><td>${detail}</td></tr>`;
+  return `<tr><td class="symbol" onclick="showDetails('${esc(s.symbol)}')">${esc(s.symbol)}</td><td>${money(s.close)}</td><td class="${positive?'green':'red'}">${pct(s.change)}</td><td>${number(s.volume)}</td><td>${detail}</td></tr>`;
+ }).join("");
+}
+
+function refreshAnalysis(){
+ if(!marketData.length){
+  $("dataInfo").textContent="ابھی مارکیٹ ڈیٹا امپورٹ نہیں ہوا۔";
+  return;
+ }
+ const all=latestBySymbol();
+ const adv=all.filter(s=>s.change>0).length;
+ const dec=all.filter(s=>s.change<0).length;
+ $("totalStocks").textContent=number(all.length);
+ $("advancers").textContent=number(adv);
+ $("decliners").textContent=number(dec);
+ $("unchanged").textContent=number(all.length-adv-dec);
+
+ const maxVol=Math.max(1,...all.map(s=>s.volume||0));
+ all.forEach(s=>{s.score=scoreFor(s,maxVol);s.signal=signalFor(s);});
+ renderRows("gainersTable",[...all].filter(s=>s.change>0).sort((a,b)=>b.change-a.change).slice(0,20),"normal");
+ renderRows("losersTable",[...all].filter(s=>s.change<0).sort((a,b)=>a.change-b.change).slice(0,20),"normal");
+ renderRows("activeTable",[...all].sort((a,b)=>b.volume-a.volume).slice(0,20),"normal");
+ renderRows("bestTable",[...all].sort((a,b)=>b.score-a.score).slice(0,20),"best");
+
+ $("symbolList").innerHTML=all.map(s=>`<option value="${esc(s.symbol)}"></option>`).join("");
+ $("dataInfo").textContent=`کل ${all.length} شیئرز | آخری دستیاب CSV ڈیٹا: ${lastImported||"محفوظ شدہ ڈیٹا"}`;
+ updatePortfolio();
+}
+
+function showDetails(symbol){
+ const s=latestBySymbol().find(x=>x.symbol===symbol);
+ if(!s)return;
+ const signal=signalFor(s);
+ $("stockDetails").innerHTML=`
+ <b>${esc(s.symbol)} — شیئر کی تفصیل</b><hr>
+ آخری قیمت: <b>${money(s.close)} PKR</b><br>
+ گزشتہ دستیاب قیمت: ${s.previous?money(s.previous):"دستیاب نہیں"}<br>
+ تبدیلی: <b class="${s.change>=0?'green':'red'}">${pct(s.change)}</b><br>
+ حجم: ${number(s.volume)}<br>
+ ڈیٹا ریکارڈز: ${s.records}<br>
+ اسکریننگ اسکور: ${scoreFor(s,Math.max(1,...latestBySymbol().map(x=>x.volume)))}/100<br>
+ تجزیاتی اشارہ: <b class="${signal.toLowerCase()}">${signal}</b><br>
+ <span class="muted">یہ سادہ ڈیٹا اسکریننگ ہے، یقینی خرید یا فروخت کی ہدایت نہیں۔</span>`;
+}
+
+let ledger=JSON.parse(localStorage.getItem(LEDGER_KEY)||"[]");
+$("initialCash").value=localStorage.getItem("janjua_psx_initial")||"100000";
+$("commissionRate").value=localStorage.getItem("janjua_psx_commission")||"0.15";
+$("initialCash").addEventListener("change",()=>{localStorage.setItem("janjua_psx_initial",Math.max(0,Number($("initialCash").value)||0));updatePortfolio();});
+$("commissionRate").addEventListener("change",()=>{localStorage.setItem("janjua_psx_commission",Math.max(0,Number($("commissionRate").value)||0));updatePortfolio();});
+
+function saveTrade(){
+ const symbol=symbolKey($("tradeSymbol").value);
+ const type=$("tradeType").value;
+ const qty=Number($("tradeQty").value);
+ const price=Number($("tradePrice").value);
+ const extra=Math.max(0,Number($("otherFee").value)||0);
+ const rate=Math.max(0,Number($("commissionRate").value)||0);
+ if(!symbol||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<=0){
+  $("tradeMessage").textContent="براہ کرم شیئر، درست تعداد اور قیمت درج کریں۔";return;
+ }
+ const holdings=calculateHoldings();
+ if(type==="SELL" && (holdings[symbol]?.qty||0)<qty){
+  $("tradeMessage").textContent="آپ کے پاس فروخت کے لیے اتنے شیئرز موجود نہیں۔";return;
+ }
+ const gross=qty*price;
+ const commission=gross*rate/100;
+ const fee=commission+extra;
+ const total=type==="BUY"?gross+fee:gross-fee;
+ const current=calculateLedgerSummary();
+ if(type==="BUY" && total>current.cash){
+  $("tradeMessage").textContent="آپ کے پاس اتنی رقم موجود نہیں۔ باقی کیش: "+money(current.cash)+" PKR";return;
+ }
+ ledger.push({id:Date.now(),date:new Date().toLocaleString("en-PK"),symbol,type,qty,price,commission,extra,total});
+ localStorage.setItem(LEDGER_KEY,JSON.stringify(ledger));
+ $("tradeMessage").textContent="ٹرانزیکشن محفوظ ہو گئی۔";
+ $("tradeQty").value="";$("tradePrice").value="";$("otherFee").value="0";
+ updatePortfolio();
+}
+
+function calculateLedgerSummary(){
+ let cash=Math.max(0,Number($("initialCash").value)||0);
+ let fees=0,realized=0;
+ const h={};
+ ledger.forEach(t=>{
+  const s=t.symbol;
+  if(!h[s])h[s]={qty:0,cost:0};
+  const fee=(t.commission||0)+(t.extra||0);fees+=fee;
+  if(t.type==="BUY"){
+   cash-=t.total;
+   h[s].qty+=t.qty;
+   h[s].cost+=t.total;
+  }else{
+   const avg=h[s].qty>0?h[s].cost/h[s].qty:0;
+   const costSold=avg*t.qty;
+   realized+=(t.total-costSold);
+   cash+=t.total;
+   h[s].qty-=t.qty;
+   h[s].cost-=costSold;
+   if(h[s].qty<0.000001){h[s].qty=0;h[s].cost=0;}
+  }
+ });
+ return {cash,fees,realized,holdings:h};
+}
+function calculateHoldings(){return calculateLedgerSummary().holdings;}
 
 function updatePortfolio(){
-  const ledger = calculateLedger();
-
-  let marketValue = 0;
-  let openProfit = 0;
-
-  const holdingRows = [];
-
-  for(const [symbol,h] of Object.entries(ledger.holdings)){
-    if(h.qty<=0) continue;
-
-    const live = marketStocks.find(s=>s.symbol===symbol);
-    const currentPrice = live?.close || 0;
-
-    const value = h.qty*currentPrice;
-    const profit = currentPrice>0 ? value-h.cost : 0;
-
-    marketValue += value;
-    openProfit += profit;
-
-    holdingRows.push({
-      symbol,
-      qty:h.qty,
-      average:h.average,
-      cost:h.cost,
-      currentPrice,
-      value,
-      profit
-    });
+ const summary=calculateLedgerSummary();
+ const prices={};latestBySymbol().forEach(s=>prices[s.symbol]=s.close);
+ let value=0,unrealized=0,missing=[];
+ const rows=[];
+ Object.entries(summary.holdings).forEach(([symbol,h])=>{
+  if(h.qty<=0)return;
+  const avg=h.cost/h.qty;
+  const price=prices[symbol];
+  if(price){
+   const val=h.qty*price;value+=val;
+   const pl=val-h.cost;unrealized+=pl;
+   rows.push(`<tr><td>${esc(symbol)}</td><td>${number(h.qty)}</td><td>${money(avg)}</td><td>${money(price)}</td><td>${money(val)}</td><td class="${pl>=0?'green':'red'}">${money(pl)}</td></tr>`);
+  }else{
+   missing.push(symbol);
+   rows.push(`<tr><td>${esc(symbol)}</td><td>${number(h.qty)}</td><td>${money(avg)}</td><td class="yellow">ریٹ دستیاب نہیں</td><td>—</td><td>—</td></tr>`);
   }
-
-  const netProfit = ledger.realizedProfit+openProfit;
-
-  document.getElementById("cashBalance").textContent =
-    money(ledger.cash);
-
-  document.getElementById("marketValue").textContent =
-    money(marketValue);
-
-  const profitEl = document.getElementById("netProfit");
-  profitEl.textContent = money(netProfit);
-  profitEl.className = netProfit>=0 ? "green" : "red";
-
-  document.getElementById("totalFees").textContent =
-    money(ledger.totalFees);
-
-  document.getElementById("holdingsTable").innerHTML =
-    holdingRows.length ? `
-    <table>
-      <thead>
-        <tr>
-          <th>شیئر</th>
-          <th>تعداد</th>
-          <th>اوسط خرید</th>
-          <th>موجودہ ریٹ</th>
-          <th>موجودہ ویلیو</th>
-          <th>منافع / نقصان</th>
-        </tr>
-      </thead>
-      <tbody>
-        ${holdingRows.map(h=>`
-          <tr>
-            <td>${safe(h.symbol)}</td>
-            <td>${h.qty}</td>
-            <td>${money(h.average)}</td>
-            <td>${h.currentPrice ? money(h.currentPrice) : "--"}</td>
-            <td>${h.currentPrice ? money(h.value) : "--"}</td>
-            <td class="${h.profit>=0?'green':'red'}">
-              ${h.currentPrice ? money(h.profit) : "ریٹ دستیاب نہیں"}
-            </td>
-          </tr>
-        `).join("")}
-      </tbody>
-    </table>` :
-    '<p class="muted">ابھی کوئی شیئر آپ کے پورٹ فولیو میں موجود نہیں۔</p>';
-
-  renderHistory();
+ });
+ $("cashBalance").textContent=money(summary.cash);
+ $("marketValue").textContent=missing.length?money(value)+" + نامکمل":money(value);
+ const net=summary.realized+unrealized;
+ $("netProfit").textContent=money(net);
+ $("netProfit").className=net>=0?"green":"red";
+ $("totalFees").textContent=money(summary.fees);
+ $("holdingsTable").innerHTML=rows.length?rows.join(""):`<tr><td colspan="6" class="empty">ابھی کوئی ہولڈنگ نہیں</td></tr>`;
+ const history=[...ledger].reverse();
+ $("historyTable").innerHTML=history.length?history.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.symbol)}</td><td class="${t.type==="BUY"?'green':'red'}">${t.type}</td><td>${number(t.qty)}</td><td>${money(t.price)}</td><td>${money(t.commission)}</td><td>${money(t.extra)}</td><td>${money(t.total)}</td></tr>`).join(""):`<tr><td colspan="8" class="empty">ابھی کوئی ٹرانزیکشن نہیں</td></tr>`;
+ if(missing.length)$("tradeMessage").textContent="ان شیئرز کے تازہ ریٹ دستیاب نہیں: "+missing.join(", ");
 }
 
-function renderHistory(){
-  const trades = [...appData.trades].reverse();
-
-  document.getElementById("historyTable").innerHTML =
-    trades.length ? `
-    <table>
-      <thead>
-        <tr>
-          <th>تاریخ</th>
-          <th>شیئر</th>
-          <th>قسم</th>
-          <th>تعداد</th>
-          <th>ریٹ</th>
-          <th>کل رقم</th>
-          <th>فیس</th>
-        </tr>
-      </thead>
-      <tbody>
-      ${trades.map(t=>`
-        <tr>
-          <td>${new Date(t.date).toLocaleDateString("en-PK")}</td>
-          <td>${safe(t.symbol)}</td>
-          <td class="${t.type==="BUY"?'green':'red'}">${t.type}</td>
-          <td>${t.qty}</td>
-          <td>${money(t.price)}</td>
-          <td>${money(t.gross)}</td>
-          <td>${money(t.totalFee)}</td>
-        </tr>
-      `).join("")}
-      </tbody>
-    </table>` :
-    '<p class="muted">ابھی کوئی ٹرانزیکشن درج نہیں کی گئی۔</p>';
+function clearLedger(){
+ if(!confirm("کیا آپ واقعی تمام ٹرانزیکشنز ختم کرنا چاہتے ہیں؟ یہ عمل واپس نہیں ہو گا۔"))return;
+ ledger=[];localStorage.setItem(LEDGER_KEY,"[]");updatePortfolio();
+ $("tradeMessage").textContent="لیجر صاف کر دیا گیا۔";
 }
-
-/* =====================================
-   CSV EXPORT
-===================================== */
-
+function downloadCSV(name,rows){
+ const csv=rows.map(row=>row.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
+ const blob=new Blob(["\uFEFF"+csv],{type:"text/csv;charset=utf-8"});
+ const url=URL.createObjectURL(blob),a=document.createElement("a");
+ a.href=url;a.download=name;a.click();URL.revokeObjectURL(url);
+}
 function exportLedger(){
-  if(!appData.trades.length){
-    alert("ابھی کوئی ریکارڈ موجود نہیں۔");
-    return;
+ const rows=[["date","symbol","type","quantity","price","commission","extra_fee","total"]];
+ ledger.forEach(t=>rows.push([t.date,t.symbol,t.type,t.qty,t.price,t.commission,t.extra,t.total]));
+ downloadCSV("JANJUA_PSX_LEDGER.csv",rows);
+}
+function exportMarketCSV(){
+ const rows=[["symbol","date","open","high","low","close","volume"]];
+ latestBySymbol().forEach(s=>rows.push([s.symbol,s.date,s.open,s.high,s.low,s.close,s.volume]));
+ downloadCSV("JANJUA_PSX_MARKET.csv",rows);
+}
+
+function loadSaved(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");
+  if(saved&&Array.isArray(saved.rows)){
+   marketData=saved.rows;lastImported=saved.lastImported||"پہلے سے محفوظ ڈیٹا";
+   refreshAnalysis();
   }
-
-  const rows = [
-    ["Date","Symbol","Type","Quantity","Price","Gross","Commission","Other Fee","Total Fee"],
-    ...appData.trades.map(t=>[
-      t.date,t.symbol,t.type,t.qty,t.price,t.gross,
-      t.commission,t.otherFee,t.totalFee
-    ])
-  ];
-
-  const csv = "\uFEFF"+rows.map(row=>
-    row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")
-  ).join("\n");
-
-  const blob = new Blob([csv],{
-    type:"text/csv;charset=utf-8"
-  });
-
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-
-  a.href=url;
-  a.download="JANJUA-PSX-INVESTMENT.csv";
-  a.click();
-
-  URL.revokeObjectURL(url);
+ }catch(e){console.warn("Saved market data could not be loaded",e);}
+ updatePortfolio();
 }
+setInterval(()=>{
+ countdown--;
+ if(countdown<=0){refreshAnalysis();countdown=60;}
+ $("refreshCountdown").textContent=countdown;
+},1000);
 
-/* =====================================
-   AUTO REFRESH
-===================================== */
-
-function changeRefresh(){
-  appData.refreshInterval =
-    Number(document.getElementById("refreshInterval").value);
-
-  saveData();
-  startAutoRefresh();
-
-  alert("خودکار اپ ڈیٹ کا وقت محفوظ ہوگیا۔");
-}
-
-function startAutoRefresh(){
-  if(refreshTimer) clearInterval(refreshTimer);
-
-  refreshTimer = setInterval(
-    fetchMarket,
-    appData.refreshInterval*1000
-  );
-}
-
-/* =====================================
-   START APPLICATION
-===================================== */
-
-function startApp(){
-  loadData();
-  updatePortfolio();
-
-  document.getElementById("refreshBtn")
-    .addEventListener("click",fetchMarket);
-
-  fetchMarket();
-  startAutoRefresh();
-}
-
-startApp();
-
+loadSaved();
 </script>
 </body>
 </html>
