@@ -1,1 +1,301 @@
 
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#071b35">
+
+  <title>JANJUA PSX SIGNAL PRO</title>
+
+  <meta name="description" content="Pakistan Stock Exchange analysis, stock scanner and trading signals">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+
+  <link rel="icon" href="data:,">
+</head>
+
+<body>
+
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-icon">JP</div>
+      <div>
+        <h1>JANJUA PSX SIGNAL PRO</h1>
+        <p>Pakistan Stock Exchange Analysis</p>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <span class="status-dot"></span>
+      <span id="dataStatus">ڈیٹا امپورٹ کریں</span>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="welcome-card">
+      <h2>پاکستان اسٹاک ایکسچینج</h2>
+      <p>
+        تمام دستیاب شیئرز کا تجزیہ، ٹریڈنگ سگنلز،
+        رسک مینجمنٹ اور بنیادی مالیاتی معلومات۔
+      </p>
+
+      <div class="notice">
+        ⚠️ یہ ایپ فی الحال آپ کے امپورٹ کیے گئے ڈیٹا پر کام کرتی ہے۔
+        لائیو PSX ڈیٹا خودکار طور پر حاصل کرنے کا دعویٰ نہیں کرتی۔
+      </div>
+    </section>
+
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <span>کل شیئرز</span>
+        <strong id="totalStocks">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>BUY سگنلز</span>
+        <strong id="buyCount" class="green">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>SELL سگنلز</span>
+        <strong id="sellCount" class="red">0</strong>
+      </div>
+
+      <div class="stat-card">
+        <span>WAIT سگنلز</span>
+        <strong id="waitCount">0</strong>
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <h2>📁 ڈیٹا امپورٹ</h2>
+        <span class="small-tag">CSV FILE</span>
+      </div>
+
+      <p class="help-text">
+        پہلے شیئرز کا قیمتوں والا CSV اپ لوڈ کریں۔
+        بنیادی مالیاتی معلومات کی فائل الگ اپ لوڈ کریں۔
+      </p>
+
+      <div class="upload-box">
+        <label for="priceFile">شیئرز کی قیمتوں والی فائل</label>
+        <input
+          type="file"
+          id="priceFile"
+          accept=".csv,text/csv"
+        >
+        <button id="importPriceBtn" class="primary-btn">
+          قیمتوں کا ڈیٹا امپورٹ کریں
+        </button>
+        <div id="priceImportStatus" class="import-status"></div>
+      </div>
+
+      <div class="upload-box">
+        <label for="fundamentalFile">بنیادی مالیاتی معلومات کی فائل</label>
+        <input
+          type="file"
+          id="fundamentalFile"
+          accept=".csv,text/csv"
+        >
+        <button id="importFundamentalBtn" class="secondary-btn">
+          مالیاتی ڈیٹا امپورٹ کریں
+        </button>
+        <div id="fundamentalImportStatus" class="import-status"></div>
+      </div>
+
+      <div class="csv-help">
+        <strong>Price CSV کے کالم:</strong>
+        <code>symbol,date,open,high,low,close,volume</code>
+
+        <strong>Fundamentals CSV کے کالم:</strong>
+        <code>symbol,eps,pe,debt_equity,revenue_growth,profit_growth,dividend_yield</code>
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <h2>🔎 اسٹاک اسکینر</h2>
+        <span class="small-tag">AUTO ANALYSIS</span>
+      </div>
+
+      <div class="filter-row">
+
+        <div class="field">
+          <label for="scanMode">تجزیے کی قسم</label>
+          <select id="scanMode">
+            <option value="short">شارٹ ٹرم</option>
+            <option value="long">لانگ ٹرم</option>
+            <option value="both" selected>دونوں</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="signalFilter">سگنل فلٹر</label>
+          <select id="signalFilter">
+            <option value="ALL">تمام سگنلز</option>
+            <option value="BUY">صرف BUY</option>
+            <option value="SELL">صرف SELL</option>
+            <option value="WAIT">صرف WAIT</option>
+          </select>
+        </div>
+
+      </div>
+
+      <button id="scanBtn" class="primary-btn full-btn">
+        🔍 تمام دستیاب شیئرز اسکین کریں
+      </button>
+
+      <div id="scanStatus" class="import-status">
+        اسکین شروع کرنے کے لیے بٹن دبائیں۔
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>شیئر</th>
+              <th>آخری قیمت</th>
+              <th>تبدیلی</th>
+              <th>سگنل</th>
+              <th>اسکور</th>
+              <th>تفصیل</th>
+            </tr>
+          </thead>
+          <tbody id="scannerResults">
+            <tr>
+              <td colspan="6" class="empty-row">
+                ابھی کوئی ڈیٹا دستیاب نہیں۔
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <h2>🏆 بہترین BUY امیدوار</h2>
+      </div>
+
+      <div id="bestBuyList" class="candidate-list">
+        <p class="empty-row">اسکین کے بعد نتائج یہاں نظر آئیں گے۔</p>
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <h2>📊 شیئر کی مکمل تفصیل</h2>
+      </div>
+
+      <div id="stockDetails" class="details-box">
+        <p class="empty-row">
+          تفصیل دیکھنے کے لیے اسکینر میں کسی شیئر کا انتخاب کریں۔
+        </p>
+      </div>
+
+    </section>
+
+    <section class="panel">
+
+      <div class="section-heading">
+        <h2>💼 میرا پورٹ فولیو</h2>
+      </div>
+
+      <div class="portfolio-form">
+
+        <div class="field">
+          <label for="portfolioSymbol">شیئر کا نام / سمبل</label>
+          <input id="portfolioSymbol" type="text" placeholder="مثلاً OGDC">
+        </div>
+
+        <div class="field">
+          <label for="portfolioQty">تعداد</label>
+          <input id="portfolioQty" type="number" min="1" placeholder="100">
+        </div>
+
+        <div class="field">
+          <label for="portfolioPrice">خرید / فروخت قیمت</label>
+          <input id="portfolioPrice" type="number" min="0" step="any" placeholder="100">
+        </div>
+
+        <div class="field">
+          <label for="portfolioType">ٹرانزیکشن</label>
+          <select id="portfolioType">
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+          </select>
+        </div>
+
+        <button id="addPortfolioBtn" class="primary-btn full-btn">
+          ٹرانزیکشن محفوظ کریں
+        </button>
+
+      </div>
+
+      <div class="portfolio-summary">
+        <div class="stat-card">
+          <span>کل سرمایہ کاری</span>
+          <strong id="portfolioInvestment">0</strong>
+        </div>
+
+        <div class="stat-card">
+          <span>موجودہ ہولڈنگز</span>
+          <strong id="portfolioHoldings">0</strong>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>شیئر</th>
+              <th>قسم</th>
+              <th>تعداد</th>
+              <th>قیمت</th>
+              <th>تاریخ</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioTable">
+            <tr>
+              <td colspan="5" class="empty-row">ابھی کوئی ٹرانزیکشن نہیں۔</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+    <section class="panel risk-panel">
+      <h2>⚠️ اہم رسک ڈسکلیمر</h2>
+      <p>
+        اس ایپ کے BUY، SELL اور WAIT سگنلز تکنیکی اور دستیاب مالیاتی
+        ڈیٹا کی بنیاد پر بنائے جاتے ہیں۔ یہ منافع کی ضمانت نہیں ہیں۔
+        اسٹاک مارکیٹ میں نقصان کا خطرہ موجود ہے۔ سرمایہ کاری سے پہلے
+        اپنی تحقیق ضرور کریں۔
+      </p>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>JANJUA PSX SIGNAL PRO</p>
+    <small>Independent Stock Market Analysis Tool</small>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+
+</body>
+</html>
+
